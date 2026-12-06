@@ -1,0 +1,76 @@
+# Curated outside repair resources.
+# Add one entry per link. `id` must be unique (lowercase-with-dashes).
+# format: video | article | forum | manual | guide
+# category must be one of the categories listed in src/site.ts
+#
+# Template:
+# - id: short-unique-id
+#   title: "Title of the page or video"
+#   url: https://...
+#   source: Site or channel name
+#   format: video
+#   device:
+#     make: Brand
+#     model: Model number
+#     type: What the thing is, in plain words
+#     category: Electronics
+#   issue: "What was wrong"
+#   fix: "What fixed it"
+#   tags: [keywords, people, might, search]
+#   added: 2026-12-06
+
+- id: siliconvalleygarage-e361x-repair
+  title: "Agilent E3610A / E3611A / E3612A / E3614A / E3615A repair notes"
+  url: https://siliconvalleygarage.blogspot.com/2022/05/e3610a-e3611a-e3612a-e3614a-e3615a.html
+  source: Silicon Valley Garage (blog)
+  format: article
+  device:
+    make: Agilent (HP / Keysight)
+    model: E3610A, E3611A, E3612A, E3614A, E3615A
+    type: Bench DC power supply
+    category: Test equipment
+  issue: "Aging bench power supplies in the E361x family that need refurbishing."
+  fix: "Replace the electrolytic capacitors and apply Agilent's service bulletins (a larger C13, and removing C4/C5 to prevent oscillation)."
+  tags: [recap, service bulletin, capacitors, lab power supply]
+  added: 2024-08-13
+
+- id: youtube-microwave-turns-on-door-open
+  title: "“Fix” a microwave oven that TURNS ON when you open the door"
+  url: https://www.youtube.com/watch?v=9FtWceqODb4
+  source: YouTube
+  format: video
+  device:
+    type: Microwave oven
+    category: Appliances
+  issue: "The microwave's light and turntable come on when the door is opened."
+  fix: "Find and clean or replace the stuck door interlock switch."
+  tags: [microwave, door switch, interlock, light stays on]
+  added: 2025-10-27
+
+- id: youtube-m12-battery-revive
+  title: "Reviving a Milwaukee M12 battery that won't charge"
+  url: https://www.youtube.com/watch?v=XIP3GpVCfKg
+  source: YouTube
+  format: video
+  device:
+    make: Milwaukee
+    model: M12
+    type: 12V lithium-ion power tool battery
+    category: Batteries
+  issue: "The charger blinks red and green and won't charge the pack."
+  fix: "Connect a good battery to the dead one to push charge into the low cells, after which the charger accepts the pack again."
+  tags: [lithium ion, won't charge, blinking red green, power tool battery]
+  added: 2025-02-13
+
+- id: ebl-revive-nimh
+  title: "How to revive a NiMH battery"
+  url: https://www.eblofficial.com/blogs/blog/how-to-revive-nimh-battery
+  source: EBL
+  format: article
+  device:
+    type: NiMH rechargeable AA/AAA batteries
+    category: Batteries
+  issue: "Deeply discharged NiMH batteries read 0V and chargers won't charge them."
+  fix: "A brief higher-current jump start brings the cells back up to a voltage a normal charger will accept."
+  tags: [NiMH, rechargeable, 0V, dead battery, AA, AAA]
+  added: 2024-09-25

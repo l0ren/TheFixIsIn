@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getRepairs, deviceLine } from '../../lib/entries';
+import { OUTCOMES, url } from '../../site';
+
+const repairs = await getRepairs();
+const fmt = (dt?: Date) => dt ? dt.toISOString().slice(0, 7) : '—';
+---
+<Base title="Our repairs" description="Every repair we've written up, newest first — including the ones that didn't work.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Our repairs</h1>
+      <p>Every repair we've written up, newest first. The ones that didn't work are here too, because knowing what <em>didn't</em> fix something saves the next person time.</p>
+    </header>
+    <div class="list" style="margin-top:24px">
+      {repairs.map((r) => {
+        const o = OUTCOMES[r.data.outcome as keyof typeof OUTCOMES];
+        return (
+          <a class="row" href={url(`repairs/${r.id}/`)}>
+            <time>{fmt(r.data.updated ?? r.data.date)}</time>
+            <div><b>{r.data.title}</b><span class="dev">{deviceLine(r.data.device)}</span></div>
+            <span class={`badge ${o.tone}`}>{o.label}</span>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</Base>

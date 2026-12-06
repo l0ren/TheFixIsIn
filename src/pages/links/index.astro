@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getLinks, deviceLine } from '../../lib/entries';
+import { SITE, url } from '../../site';
+
+const links = await getLinks();
+const formats = [...new Set(links.map((l) => l.data.format))].sort();
+const suggestUrl = `https://github.com/${SITE.repo}/issues/new?template=suggest-link.yml`;
+---
+<Base title="Link library" description="A curated database of outside repair guides, videos and forum threads, organized by device and fix.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Link library</h1>
+      <p>Outside repair guides, videos and forum threads that actually solved a problem. Each one is summarized so you can tell at a glance whether it matches yours.</p>
+      <p style="margin-top:18px"><a class="btn" href={suggestUrl}>+ Suggest a link</a></p>
+    </header>
+
+    <div class="filters" id="lf">
+      <span class="label">Format</span>
+      <button class="chip" data-format="" aria-pressed="true">All</button>
+      {formats.map((f) => <button class="chip" data-format={f} aria-pressed="false">{f}</button>)}
+      <span class="sep" aria-hidden="true"></span>
+      <a href={`${url('')}?kind=link`} class="chip" style="text-decoration:none">Search the library →</a>
+    </div>
+
+    <div class="cards" id="links">
+      {links.map((l) => {
+        const d = l.data;
+        return (
+          <article class="card" data-format={d.format}>
+            <div class="card-top">
+              <span class="badge kind-link">{d.format}</span>
+              <span class="badge plain">{d.device.category}</span>
+            </div>
+            <a class="card-title" href={d.url} target="_blank" rel="noopener">{d.title} ↗</a>
+            <div class="card-device">{deviceLine(d.device)}</div>
+            <dl><dt>Problem</dt><dd>{d.issue}</dd><dt>Fix</dt><dd>{d.fix}</dd></dl>
+            <div class="card-foot"><span>{d.source}</span><span>{d.added?.toISOString().slice(0, 10)}</span></div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+  <script>
+    const bar = document.getElementById('lf')!;
+    bar.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-format]');
+      if (!b) return;
+      const f = b.dataset.format;
+      bar.querySelectorAll('button[data-format]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      document.querySelectorAll<HTMLElement>('#links .card').forEach((c) => { c.hidden = !!f && c.dataset.format !== f; });
+    });
+  </script>
+</Base>

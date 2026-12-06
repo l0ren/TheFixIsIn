@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+const suggestUrl = `https://github.com/${SITE.repo}/issues/new?template=suggest-link.yml`;
+const newRepairUrl = `https://github.com/${SITE.repo}/new/main/src/content/repairs`;
+const template = `---
+title: "Brand Model: short description of the problem"
+date: 2026-12-06
+device:
+  make: Brand
+  model: Model number
+  type: What it is, in plain words
+  category: Electronics   # see src/site.ts for the list
+symptom: "What was wrong, the way someone would search for it."
+cause: "What actually caused it (optional)."
+fix: "One or two sentences on what fixed it."
+outcome: fixed           # fixed | partial | not-fixed | ongoing
+difficulty: moderate     # easy | moderate | advanced (optional)
+parts: ["Part and value"]
+tools: ["Soldering iron"]
+tags: [keywords, people, might, search]
+safety: "Optional warning shown at the top."
+related: [id-from-links-yaml]
+---
+
+Your full notes go here, in ordinary Markdown.`;
+---
+<Base title="Contribute" description="Help more things get fixed: share a repair or suggest a link.">
+  <div class="wrap" style="max-width:820px">
+    <header class="page-head">
+      <h1>Help more things get fixed</h1>
+      <p>Every repair note, even a failed attempt, makes the next person's repair a little easier. There are two ways to help.</p>
+    </header>
+
+    <h2 style="margin-top:36px">Suggest a link</h2>
+    <p>Found a video, blog post or forum thread that solved your problem? Send it in and we'll add it to the library with a short summary of the problem and the fix.</p>
+    <p><a class="btn" href={suggestUrl}>+ Suggest a link</a></p>
+
+    <h2 style="margin-top:44px">Write up a repair</h2>
+    <ol class="steps">
+      <li><strong>Copy the template below</strong> into a new file in <code>src/content/repairs/</code>, named like <code>brand-model-problem.md</code>.</li>
+      <li><strong>Fill in the details at the top.</strong> Make, model, symptom and fix are what make the repair findable in search.</li>
+      <li><strong>Write your notes</strong> underneath in plain Markdown. Measurements, part numbers and what <em>didn't</em> work are gold.</li>
+      <li><strong>Open a pull request.</strong> Once it's merged, the site rebuilds on its own. <a href={newRepairUrl}>Start a new file on GitHub →</a></li>
+    </ol>
+    <pre><code>{template}</code></pre>
+
+    <h2 style="margin-top:44px">Ground rules</h2>
+    <ul>
+      <li>Be specific: model numbers, part numbers, measured values.</li>
+      <li>Call out safety hazards such as mains voltage, microwave capacitors and lithium cells.</li>
+      <li>Credit and link to the sources you used.</li>
+    </ul>
+  </div>
+</Base>

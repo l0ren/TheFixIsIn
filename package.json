@@ -1,0 +1,20 @@
+{
+  "name": "thefixisin",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "astro": "^7.4.14",
+    "fuse.js": "^7.5.0"
+  },
+  "private": true,
+  "type": "module"
+}

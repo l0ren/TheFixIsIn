@@ -1,0 +1,90 @@
+---
+import { render, getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getRepairs, deviceLine } from '../../lib/entries';
+import { SITE, OUTCOMES, url } from '../../site';
+
+export async function getStaticPaths() {
+  const repairs = await getRepairs();
+  return repairs.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const allLinks = await getCollection('links');
+const related = d.related.map((id: string) => allLinks.find((l) => l.id === id)).filter(Boolean);
+const outcome = OUTCOMES[d.outcome as keyof typeof OUTCOMES];
+const fmt = (dt?: Date) => dt?.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+const editUrl = `https://github.com/${SITE.repo}/edit/main/src/content/repairs/${entry.id}.md`;
+---
+<Base title={d.title} description={`${deviceLine(d.device)}: ${d.symptom}`}>
+  <div class="wrap">
+    <header class="page-head">
+      <div class="crumbs"><a href={url('repairs/')}>Our repairs</a> / {d.device.category}</div>
+      <div class="card-top" style="margin-bottom:10px">
+        <span class={`badge ${outcome.tone}`}>{outcome.label}</span>
+        {d.difficulty && <span class="badge plain">Difficulty: {d.difficulty}</span>}
+      </div>
+      <h1>{d.title}</h1>
+      <p>{deviceLine(d.device)}</p>
+    </header>
+
+    <div class="repair-layout">
+      <article>
+        <section class="glance" aria-label="At a glance">
+          <div><h2>Symptom</h2><p>{d.symptom}</p></div>
+          {d.cause && <div><h2>Cause</h2><p>{d.cause}</p></div>}
+          <div class="fix"><h2>{d.outcome === 'fixed' ? 'Fix' : 'What was tried'}</h2><p>{d.fix}</p></div>
+        </section>
+
+        {d.safety && (
+          <aside class="safety" role="note">
+            <span aria-hidden="true">⚠️</span>
+            <div><strong>Safety: </strong>{d.safety}</div>
+          </aside>
+        )}
+
+        <div class="prose">
+          <Content />
+        </div>
+      </article>
+
+      <aside class="side">
+        <section class="panel">
+          <h2>Device</h2>
+          <dl class="facts">
+            {d.device.make && <><dt>Make</dt><dd>{d.device.make}</dd></>}
+            {d.device.model && <><dt>Model</dt><dd>{d.device.model}</dd></>}
+            <dt>Type</dt><dd>{d.device.type}</dd>
+            {d.date && <><dt>Repaired</dt><dd>{fmt(d.date)}</dd></>}
+            {d.updated && <><dt>Updated</dt><dd>{fmt(d.updated)}</dd></>}
+            {d.cost && <><dt>Cost</dt><dd>{d.cost}</dd></>}
+          </dl>
+        </section>
+
+        {d.parts.length > 0 && (
+          <section class="panel"><h2>Parts</h2><ul>{d.parts.map((p: string) => <li>{p}</li>)}</ul></section>
+        )}
+        {d.tools.length > 0 && (
+          <section class="panel"><h2>Tools</h2><ul>{d.tools.map((p: string) => <li>{p}</li>)}</ul></section>
+        )}
+        {related.length > 0 && (
+          <section class="panel related">
+            <h2>Helpful links</h2>
+            {related.map((l: any) => (
+              <a href={l.data.url} target="_blank" rel="noopener">{l.data.title} ↗<small>{l.data.source} · {l.data.format}</small></a>
+            ))}
+          </section>
+        )}
+        {d.tags.length > 0 && (
+          <section class="panel">
+            <h2>Tags</h2>
+            <div class="tags">{d.tags.map((t: string) => <a class="tag" href={`${url('')}?q=${encodeURIComponent(t)}`}>{t}</a>)}</div>
+          </section>
+        )}
+        <a class="btn secondary" href={editUrl}>✏️ Suggest an edit</a>
+      </aside>
+    </div>
+  </div>
+</Base>

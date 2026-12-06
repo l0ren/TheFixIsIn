@@ -1,0 +1,36 @@
+name: Suggest a repair link
+description: Share a video, article or forum thread that helped fix something
+title: "[Link] "
+labels: [link-suggestion]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Link
+      placeholder: https://
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device (make / model / what it is)
+      placeholder: "Milwaukee M12 battery pack"
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What was the problem?
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: What fixed it?
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: Format
+      options: [video, article, forum, manual, guide]

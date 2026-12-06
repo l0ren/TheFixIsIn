@@ -1,0 +1,159 @@
+---
+import Base from '../layouts/Base.astro';
+import { getSearchItems } from '../lib/entries';
+import { CATEGORIES, OUTCOMES } from '../site';
+
+const items = await getSearchItems();
+const repairs = items.filter((i) => i.kind === 'repair');
+const links = items.filter((i) => i.kind === 'link');
+const fixed = repairs.filter((i) => i.outcome === 'fixed').length;
+const usedCategories = CATEGORIES.filter((c) => items.some((i) => i.category === c));
+const examples = ['E3612A', 'M12 battery', 'microwave door', 'won\'t charge', 'capacitor'];
+---
+<Base>
+  <section class="hero wrap">
+    <h1>Fix it. <em>Don't toss it.</em></h1>
+    <p>Search real repair notes and a curated library of guides and videos by brand, model number or just a description of what's wrong.</p>
+    <div class="searchbox" role="search">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label for="q" class="visually-hidden">Search repairs</label>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Try a brand, model number, or symptom…" autofocus />
+    </div>
+    <div class="search-hints">
+      <span>Try:</span>{examples.map((e) => <button type="button" data-example={e}>{e}</button>)}
+    </div>
+    <div class="stats">
+      <div class="stat"><b>{repairs.length}</b><span>repair write-ups</span></div>
+      <div class="stat"><b>{fixed}</b><span>brought back to life</span></div>
+      <div class="stat"><b>{links.length}</b><span>outside guides &amp; videos</span></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="filters" id="filters">
+      <span class="label">Show</span>
+      <button class="chip" data-kind="all" aria-pressed="true">Everything</button>
+      <button class="chip" data-kind="repair" aria-pressed="false">Our repairs</button>
+      <button class="chip" data-kind="link" aria-pressed="false">Link library</button>
+      <span class="sep" aria-hidden="true"></span>
+      {usedCategories.map((c) => <button class="chip" data-cat={c} aria-pressed="false">{c}</button>)}
+    </div>
+    <p class="result-count" id="count" aria-live="polite"></p>
+    <div class="cards" id="results"></div>
+    <noscript><p>Search needs JavaScript. <a href="repairs/">Browse all repairs</a> or the <a href="links/">link library</a> instead.</p></noscript>
+  </section>
+
+  <script type="application/json" id="search-data" set:html={JSON.stringify(items)} />
+  <script type="application/json" id="outcomes" set:html={JSON.stringify(OUTCOMES)} />
+
+  <script>
+    import Fuse from 'fuse.js';
+
+    type Item = {
+      kind: 'repair' | 'link'; id: string; title: string; href: string; make: string; model: string;
+      type: string; category: string; issue: string; fix: string; tags: string[];
+      outcome?: string; format?: string; source?: string; date?: string; compact: string;
+    };
+
+    const items: Item[] = JSON.parse(document.getElementById('search-data')!.textContent!);
+    const outcomes: Record<string, { label: string; tone: string }> = JSON.parse(document.getElementById('outcomes')!.textContent!);
+    const input = document.getElementById('q') as HTMLInputElement;
+    const results = document.getElementById('results')!;
+    const count = document.getElementById('count')!;
+    const filters = document.getElementById('filters')!;
+
+    const fuse = new Fuse(items, {
+      includeScore: true,
+      ignoreLocation: true,
+      threshold: 0.38,
+      minMatchCharLength: 2,
+      keys: [
+        { name: 'model', weight: 3 },
+        { name: 'make', weight: 2 },
+        { name: 'title', weight: 2 },
+        { name: 'compact', weight: 2 },
+        { name: 'type', weight: 1.5 },
+        { name: 'tags', weight: 1.5 },
+        { name: 'issue', weight: 1 },
+        { name: 'fix', weight: 0.8 },
+        { name: 'category', weight: 0.5 },
+      ],
+    });
+
+    const state = { q: '', kind: 'all', cat: '' };
+    const params = new URLSearchParams(location.search);
+    state.q = params.get('q') ?? '';
+    state.kind = params.get('kind') ?? 'all';
+    state.cat = params.get('cat') ?? '';
+    input.value = state.q;
+
+    const esc = (s = '') => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+    const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+    function search(): Item[] {
+      const q = state.q.trim();
+      let list: Item[];
+      if (!q) {
+        list = [...items].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+      } else {
+        // Exact model-number style matches (ignoring dashes/spaces) float to the top.
+        const sq = squash(q);
+        const exact = sq.length >= 3 ? items.filter((i) => squash(i.make + i.model + i.title).includes(sq)) : [];
+        const fuzzy = fuse.search(q).map((r) => r.item);
+        list = [...new Set([...exact, ...fuzzy])];
+      }
+      return list.filter((i) => (state.kind === 'all' || i.kind === state.kind) && (!state.cat || i.category === state.cat));
+    }
+
+    function card(i: Item): string {
+      const device = [i.make, i.model].filter(Boolean).join(' ');
+      const kindBadge = i.kind === 'repair'
+        ? '<span class="badge kind-repair">Our repair</span>'
+        : `<span class="badge kind-link">${esc(i.format ?? 'link')}</span>`;
+      const o = i.outcome ? outcomes[i.outcome] : null;
+      const outcomeBadge = o ? `<span class="badge ${o.tone}">${esc(o.label)}</span>` : '';
+      const ext = i.kind === 'link' ? ' target="_blank" rel="noopener"' : '';
+      const foot = i.kind === 'link' ? `${esc(i.source ?? '')} ↗` : 'Read the full repair →';
+      return `<a class="card" href="${esc(i.href)}"${ext}>
+        <div class="card-top">${kindBadge}${outcomeBadge}<span class="badge plain">${esc(i.category)}</span></div>
+        <h3 class="card-title">${esc(i.title)}</h3>
+        <div class="card-device">${esc(device ? device + ' · ' + i.type : i.type)}</div>
+        <dl><dt>Problem</dt><dd>${esc(i.issue)}</dd><dt>Fix</dt><dd>${esc(i.fix)}</dd></dl>
+        <div class="card-foot"><span>${foot}</span><span>${esc(i.date ?? '')}</span></div>
+      </a>`;
+    }
+
+    function render() {
+      const list = search();
+      results.innerHTML = list.length
+        ? list.map(card).join('')
+        : `<div class="empty" style="grid-column:1/-1"><h3>No matches yet</h3><p>Try fewer words, or just the brand or model number.<br>Know a good fix for this? <a href="contribute/">Suggest a link</a>.</p></div>`;
+      const n = list.length;
+      count.textContent = state.q.trim() ? `${n} result${n === 1 ? '' : 's'} for “${state.q.trim()}”` : `Showing all ${n} entries, newest first`;
+      for (const b of filters.querySelectorAll<HTMLButtonElement>('button[data-kind]')) b.setAttribute('aria-pressed', String(b.dataset.kind === state.kind));
+      for (const b of filters.querySelectorAll<HTMLButtonElement>('button[data-cat]')) b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat));
+      const p = new URLSearchParams();
+      if (state.q.trim()) p.set('q', state.q.trim());
+      if (state.kind !== 'all') p.set('kind', state.kind);
+      if (state.cat) p.set('cat', state.cat);
+      history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+    }
+
+    let t: number | undefined;
+    input.addEventListener('input', () => {
+      clearTimeout(t);
+      t = window.setTimeout(() => { state.q = input.value; render(); }, 80);
+    });
+    filters.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (!b) return;
+      if (b.dataset.kind) state.kind = b.dataset.kind;
+      if (b.dataset.cat) state.cat = state.cat === b.dataset.cat ? '' : b.dataset.cat;
+      render();
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-example]').forEach((b) =>
+      b.addEventListener('click', () => { input.value = state.q = b.dataset.example!; render(); input.focus(); }),
+    );
+    render();
+  </script>
+</Base>

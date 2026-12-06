@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+import { SITE, url } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = SITE.tagline } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — repair notes & a searchable fix database`;
+const path = Astro.url.pathname;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const rel = path.startsWith(base) ? path.slice(base.length) : path;
+const nav = [
+  { href: '', label: 'Search', match: (p: string) => p === '/' || p === '' },
+  { href: 'repairs/', label: 'Our repairs', match: (p: string) => p.startsWith('/repairs') },
+  { href: 'links/', label: 'Link library', match: (p: string) => p.startsWith('/links') },
+  { href: 'contribute/', label: 'Contribute', match: (p: string) => p.startsWith('/contribute') },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href={url('')}>
+          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="var(--accent)" />
+            <path d="M20.5 7.5a5 5 0 0 0-4.6 6.9l-7.4 7.4a1.8 1.8 0 1 0 2.6 2.6l7.4-7.4a5 5 0 0 0 6.9-4.6l-2.9 2.9-2.6-.4-.4-2.6 2.9-2.9a5 5 0 0 0-1.9-.4Z" fill="var(--accent-ink)" />
+          </svg>
+          {SITE.name}
+        </a>
+        <nav class="nav" aria-label="Main">
+          {nav.map((n) => (
+            <a href={url(n.href)} aria-current={n.match(rel) ? 'page' : undefined}>{n.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>{SITE.name} · {SITE.slogan}.</span>
+        <span><a href={`https://github.com/${SITE.repo}`}>Source on GitHub</a> · Repair at your own risk.</span>
+      </div>
+    </footer>
+  </body>
+</html>
