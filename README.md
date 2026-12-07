@@ -1,6 +1,6 @@
 # The Fix Is In
 
-*Fix it, don't toss it.* Live at **https://thefixisin.tech**
+*Fix it, don't toss it.* Live at **https://www.thefixisin.tech**
 
 A searchable site of repair write-ups plus a curated library of outside repair links, built to help more people fix things and keep them out of the landfill.
 
@@ -34,7 +34,7 @@ Everything is indexed at build time and searched in the browser. The search cove
 
 1. Create a GitHub repo and push this folder to its `main` branch.
 2. In the repo, go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
-3. Under **Settings → Pages → Custom domain**, enter `thefixisin.tech` and save. Once DNS is working, tick **Enforce HTTPS**.
+3. Under **Settings → Pages → Custom domain**, enter `www.thefixisin.tech` and save. Once DNS is working, tick **Enforce HTTPS**.
 4. Set `repo` in `src/site.ts` to `your-username/your-repo` so the "Suggest a link" and "Suggest an edit" buttons point at it.
 
 ### DNS for thefixisin.tech
