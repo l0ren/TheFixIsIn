@@ -10,10 +10,14 @@
 #   source: Site or channel name
 #   format: video
 #   device:
-#     make: Brand
-#     model: Model number
+#     make: Brand                  (required; use Unknown if it can't be found)
+#     model: Model number          (required; use Unknown or Various)
+#     kind: Smart plug             (short product kind used for grouping in Stats)
 #     type: What the thing is, in plain words
 #     category: Electronics
+#   failure:
+#     component: capacitor         (see COMPONENTS in src/site.ts)
+#     mode: aging                  (see MODES in src/site.ts)
 #   issue: "What was wrong"
 #   fix: "What fixed it"
 #   tags: [keywords, people, might, search]
@@ -25,10 +29,14 @@
   source: Silicon Valley Garage (blog)
   format: article
   device:
-    make: Agilent (HP / Keysight)
-    model: E3610A, E3611A, E3612A, E3614A, E3615A
+    make: "Agilent (HP / Keysight)"
+    model: "E3610A, E3611A, E3612A, E3614A, E3615A"
+    kind: "Bench power supply"
     type: Bench DC power supply
     category: Test equipment
+  failure:
+    component: capacitor
+    mode: aging
   issue: "Aging bench power supplies in the E361x family that need refurbishing."
   fix: "Replace the electrolytic capacitors and apply Agilent's service bulletins (a larger C13, and removing C4/C5 to prevent oscillation)."
   tags: [recap, service bulletin, capacitors, lab power supply]
@@ -40,8 +48,14 @@
   source: YouTube
   format: video
   device:
+    make: "Various"
+    model: "Various"
+    kind: "Microwave"
     type: Microwave oven
     category: Appliances
+  failure:
+    component: switch
+    mode: wear-out
   issue: "The microwave's light and turntable come on when the door is opened."
   fix: "Find and clean or replace the stuck door interlock switch."
   tags: [microwave, door switch, interlock, light stays on]
@@ -53,10 +67,14 @@
   source: YouTube
   format: video
   device:
-    make: Milwaukee
-    model: M12
+    make: "Milwaukee"
+    model: "M12"
+    kind: "Cordless tool battery"
     type: 12V lithium-ion power tool battery
     category: Batteries
+  failure:
+    component: battery
+    mode: aging
   issue: "The charger blinks red and green and won't charge the pack."
   fix: "Connect a good battery to the dead one to push charge into the low cells, after which the charger accepts the pack again."
   tags: [lithium ion, won't charge, blinking red green, power tool battery]
@@ -68,9 +86,806 @@
   source: EBL
   format: article
   device:
+    make: "Generic"
+    model: "Various"
+    kind: "Rechargeable batteries (NiMH)"
     type: NiMH rechargeable AA/AAA batteries
     category: Batteries
+  failure:
+    component: battery
+    mode: wear-out
   issue: "Deeply discharged NiMH batteries read 0V and chargers won't charge them."
   fix: "A brief higher-current jump start brings the cells back up to a voltage a normal charger will accept."
   tags: [NiMH, rechargeable, 0V, dead battery, AA, AAA]
   added: 2024-09-25
+
+# ---------------------------------------------------------------
+# Batch added 2026-12-06: small electronics & smart home
+# ---------------------------------------------------------------
+
+- id: ifixit-tplink-hs110-capacitor
+  title: "TP-Link HS110 disassembly (comments: replace bulging C4 capacitor)"
+  url: https://www.ifixit.com/Guide/TP-Link+HS110+Disassembly/138684
+  source: iFixit
+  format: guide
+  device:
+    make: "TP-Link (Kasa)"
+    model: "HS110"
+    kind: "Smart plug"
+    type: Wi-Fi smart plug with energy monitoring
+    category: Smart home
+  failure:
+    component: capacitor
+    mode: aging
+  issue: "Smart plug stops working after a few years."
+  fix: "Open the plug with the disassembly guide; a commenter found the 470µF 16V capacitor (C4) bulged on top, and replacing it brought the plug back."
+  tags: [Kasa, smart plug, swollen capacitor, dead plug, HS110]
+  added: 2026-12-06
+
+- id: tplink-forum-hs200-bulging-caps
+  title: "Kasa HS200 failure, blinking lights, had been fine"
+  url: https://community.tp-link.com/us/smart-home/forum/topic/698322
+  source: TP-Link Community forum
+  format: forum
+  device:
+    make: "TP-Link (Kasa)"
+    model: "HS200"
+    kind: "Smart switch"
+    type: Wi-Fi in-wall light switch
+    category: Smart home
+  failure:
+    component: capacitor
+    mode: aging
+  issue: "In-wall smart switch stops working and its lights blink."
+  fix: "Owners who opened failed switches found bulging 470µF 10V electrolytic capacitors; replacing them is the usual repair."
+  tags: [Kasa, smart switch, light switch, blinking, swollen capacitor]
+  added: 2026-12-06
+
+- id: tplink-forum-kp115-clicking
+  title: "Kasa KP115 smart plug suddenly clicking on and off"
+  url: https://community.tp-link.com/en/smart-home/uc/post/4010204
+  source: TP-Link Community forum
+  format: forum
+  device:
+    make: "TP-Link (Kasa)"
+    model: "KP115"
+    kind: "Smart plug"
+    type: Wi-Fi smart plug with energy monitoring
+    category: Smart home
+  failure:
+    component: capacitor
+    mode: aging
+  issue: "Plug rapidly clicks its relay on and off and won't stay connected."
+  fix: "A failed electrolytic capacitor in the plug's power supply; one owner replaced it in two plugs and both worked properly again. Same failure as the Tapo P125M repair on this site."
+  tags: [Kasa, Tapo, smart plug, relay clicking, boot loop, capacitor]
+  added: 2026-12-06
+
+- id: ifixit-bose-soundlink-mini-battery
+  title: "Bose SoundLink Mini won't turn on when using battery"
+  url: https://www.ifixit.com/Wiki/SoundLink_Mini_Won't_Turn_On_When_Using_Battery
+  source: iFixit
+  format: guide
+  device:
+    make: "Bose"
+    model: "SoundLink Mini"
+    kind: "Bluetooth speaker"
+    type: Portable Bluetooth speaker
+    category: Electronics
+  failure:
+    component: battery
+    mode: aging
+  issue: "Speaker works plugged in but won't run on battery."
+  fix: "Try a reset first; if it still only works on the charger, the lithium-ion battery has worn out. Replace it (iFixit rates it an easy, roughly five-minute job)."
+  tags: [Bose, Bluetooth speaker, won't charge, flashing red, battery replacement]
+  added: 2026-12-06
+
+- id: ifixit-bose-soundlink-mini-ii-firmware
+  title: "Bose SoundLink Mini won't turn on when connected to power"
+  url: https://www.ifixit.com/Wiki/SoundLink_Mini_Won't_Turn_on_When_Connected_to_Power
+  source: iFixit
+  format: guide
+  device:
+    make: "Bose"
+    model: "SoundLink Mini II"
+    kind: "Bluetooth speaker"
+    type: Portable Bluetooth speaker
+    category: Electronics
+  failure:
+    component: firmware
+    mode: configuration
+  issue: "Speaker won't turn on even when plugged into its power adapter."
+  fix: "Reset the speaker and update, or on the Mini II downgrade, the firmware with Bose's updater tool; many owners report the downgrade revives it. If not, open it and inspect the boards and connections."
+  tags: [Bose, Bluetooth speaker, won't turn on, firmware downgrade]
+  added: 2026-12-06
+
+- id: apple-airpods-pro-sound-program
+  title: "AirPods Pro Service Program for Sound Issues"
+  url: https://support.apple.com/airpods-pro-service-program-sound-issues
+  source: Apple Support
+  format: article
+  device:
+    make: "Apple"
+    model: "AirPods Pro (1st generation)"
+    kind: "Wireless earbuds"
+    type: Noise-cancelling wireless earbuds
+    category: Electronics
+  failure:
+    component: audio
+    mode: defect
+  issue: "Crackling or static that gets worse with movement, phone calls or loud surroundings, or noise cancellation that loses bass."
+  fix: "Apple acknowledged a defect in some units made before October 2020 and replaced affected earbuds free under a service program covering 3 years from first sale, so most units are now outside it."
+  tags: [AirPods, earbuds, crackling, static, noise cancellation, service program]
+  added: 2026-12-06
+
+- id: ifixit-sony-wh1000xm4-swivel
+  title: "Sony WH-1000XM4 Swivel Replacement"
+  url: https://www.ifixit.com/Guide/Sony+WH-1000XM4+Swivel+Replacement/167320
+  source: iFixit
+  format: guide
+  device:
+    make: "Sony"
+    model: "WH-1000XM4"
+    kind: "Headphones"
+    type: Noise-cancelling over-ear headphones
+    category: Electronics
+  failure:
+    component: mechanical
+    mode: wear-out
+  issue: "The plastic hinge swivel cracks or snaps near the ear cup, a very common failure on folding headphones."
+  fix: "Replace the hinge swivel part (sold separately online); the guide covers removing the hinge on each side. Replacement-part sellers suggest doing both sides at once."
+  tags: [Sony, headphones, cracked hinge, broken swivel, ear cup]
+  added: 2026-12-06
+
+- id: google-nest-c-wire-power
+  title: "Learn about the common or C wire (Nest thermostats)"
+  url: https://support.google.com/googlenest/answer/9251212?hl=en
+  source: Google Nest Help
+  format: article
+  device:
+    make: "Google Nest"
+    model: "Nest Learning Thermostat / Thermostat E / Nest Thermostat"
+    kind: "Smart thermostat"
+    type: Wi-Fi smart thermostat
+    category: Smart home
+  failure:
+    component: connection
+    mode: configuration
+  issue: "Battery drains, Wi-Fi drops, a 'Delayed' or 'Starts in' message appears, or the fan runs constantly."
+  fix: "The thermostat isn't getting steady power through the HVAC wires. Connect a C (common) wire, or install Google's Nest Power Connector if there isn't one."
+  tags: [Nest, thermostat, low battery, delayed, C wire, power connector]
+  added: 2026-12-06
+
+- id: ifixit-logitech-mx-anywhere-2-switch
+  title: "Logitech MX Anywhere 2 Omron Button Switch Replacement"
+  url: https://www.ifixit.com/Guide/Logitech+MX+Anywhere+2+Omron+Button+Switch+Replacement/143653
+  source: iFixit
+  format: guide
+  device:
+    make: "Logitech"
+    model: "MX Anywhere 2"
+    kind: "Computer mouse"
+    type: Wireless mouse
+    category: Electronics
+  failure:
+    component: switch
+    mode: wear-out
+  issue: "Mouse randomly double-clicks on a single left click."
+  fix: "The Omron microswitch under the button is worn. Solder in a new switch (a few dollars)."
+  tags: [Logitech, mouse, double click, Omron switch, microswitch]
+  added: 2026-12-06
+
+- id: ifixit-logitech-g903-double-click
+  title: "Logitech G903 Left/Right Mouse Button Replacement – Double-Click Fix"
+  url: https://www.ifixit.com/Guide/Logitech+G903+Left-Right+Mouse+Button+Replacement+%E2%80%93+Double-Click+Fix/181851
+  source: iFixit
+  format: guide
+  device:
+    make: "Logitech"
+    model: "G903"
+    kind: "Computer mouse"
+    type: Wireless gaming mouse
+    category: Electronics
+  failure:
+    component: switch
+    mode: wear-out
+  issue: "Left or right button registers double clicks."
+  fix: "Remove the skates and shell, then replace the worn button microswitches."
+  tags: [Logitech, gaming mouse, double click, microswitch]
+  added: 2026-12-06
+
+- id: ifixit-joycon-drift
+  title: "Nintendo Switch Joy-Con Drift"
+  url: https://www.ifixit.com/Wiki/Nintendo_Switch_Joy-Con_Drift
+  source: iFixit
+  format: guide
+  device:
+    make: "Nintendo"
+    model: "Switch Joy-Con"
+    kind: "Game controller"
+    type: Detachable game controller
+    category: Electronics
+  failure:
+    component: sensor
+    mode: wear-out
+  issue: "Joystick registers movement when nobody is touching it (stick drift)."
+  fix: "Clean the joystick contacts. If drift persists, replace the joystick module (about $15), optionally with a Hall-effect stick that's less prone to drifting."
+  tags: [Nintendo Switch, Joy-Con, stick drift, joystick, controller]
+  added: 2026-12-06
+
+- id: ifixit-switch-pro-controller-drift
+  title: "How to Eliminate Joystick Drift from a Nintendo Switch Pro Controller"
+  url: https://www.ifixit.com/Guide/How+to+Eliminate+Joystick+Drift+from+a+Nintendo+Switch+Pro+Controller/150106
+  source: iFixit
+  format: guide
+  device:
+    make: "Nintendo"
+    model: "Switch Pro Controller"
+    kind: "Game controller"
+    type: Wireless game controller
+    category: Electronics
+  failure:
+    component: sensor
+    mode: contamination
+  issue: "Pro Controller joystick drifts."
+  fix: "Split the controller halves, pull the joystick caps, clean the mechanism and reassemble."
+  tags: [Nintendo Switch, Pro Controller, stick drift, joystick]
+  added: 2026-12-06
+
+- id: ifixit-sonos-play1-power-mosfet
+  title: "My SONOS Play 1 speaker does not power up"
+  url: https://www.ifixit.com/Answers/View/718852/My+SONOS+Play+1+speaker+does+not+power+up
+  source: iFixit Answers
+  format: forum
+  device:
+    make: "Sonos"
+    model: "Play:1"
+    kind: "Wireless speaker"
+    type: Wi-Fi smart speaker
+    category: Electronics
+  failure:
+    component: power-supply
+    mode: unknown
+  issue: "Speaker is completely dead; inside, a capacitor is blackened and a nearby part looks burnt."
+  fix: "The burnt part is the power-supply MOSFET (03N60C3), which failed and scorched the capacitor next to it. Replace the transistor."
+  tags: [Sonos, Play 1, won't power on, power supply, MOSFET]
+  added: 2026-12-06
+
+- id: sonos-community-play1-repair
+  title: "Sonos Play 1, trying to find parts to repair"
+  url: https://en.community.sonos.com/advanced-setups-229000/sonos-play-1-trying-to-find-parts-to-repair-6805509
+  source: Sonos Community forum
+  format: forum
+  device:
+    make: "Sonos"
+    model: "Play:1"
+    kind: "Wireless speaker"
+    type: Wi-Fi smart speaker
+    category: Electronics
+  failure:
+    component: power-supply
+    mode: damage
+  issue: "Play:1 dead after a mains surge (one owner's got 400V)."
+  fix: "One owner replaced the damaged thermistor (TH301) and varistor (MOV301) on the power-supply board and it worked again. Others powered the speaker from an external 24V DC supply instead of the internal one."
+  tags: [Sonos, Play 1, won't power on, power surge, thermistor, varistor]
+  added: 2026-12-06
+
+- id: sonos-community-play3-psu
+  title: "Play:3 power supply fault"
+  url: https://en.community.sonos.com/speakers-228992/play-3-powersupply-fault-41786/index3.html
+  source: Sonos Community forum
+  format: forum
+  device:
+    make: "Sonos"
+    model: "Play:3"
+    kind: "Wireless speaker"
+    type: Wi-Fi smart speaker
+    category: Electronics
+  failure:
+    component: capacitor
+    mode: overheating
+  issue: "Speaker won't power on; the board around an input capacitor on the power supply is burnt."
+  fix: "One owner replaced all three capacitors and the T2A fuse (F301) on the power-supply board and it worked again. Check that fuse."
+  tags: [Sonos, Play 3, power supply, capacitor, fuse]
+  added: 2026-12-06
+
+- id: ifixit-kindle-paperwhite-2-battery
+  title: "Kindle Paperwhite 2nd Generation Battery Replacement"
+  url: https://www.ifixit.com/Guide/Kindle+Paperwhite+2nd+Generation+Battery+Replacement/69419
+  source: iFixit
+  format: guide
+  device:
+    make: "Amazon"
+    model: "Kindle Paperwhite (2nd generation)"
+    kind: "E-reader"
+    type: E-ink e-reader
+    category: Electronics
+  failure:
+    component: battery
+    mode: aging
+  issue: "Kindle won't hold a charge or won't turn on."
+  fix: "Replace the battery: an easy, roughly 15-minute job in five steps."
+  tags: [Kindle, e-reader, battery, won't hold charge]
+  added: 2026-12-06
+
+- id: ifixit-kindle-touch-battery
+  title: "Kindle Touch Battery Replacement"
+  url: https://www.ifixit.com/Guide/Kindle+Touch+Battery+Replacement/36547
+  source: iFixit
+  format: guide
+  device:
+    make: "Amazon"
+    model: "Kindle Touch"
+    kind: "E-reader"
+    type: E-ink e-reader
+    category: Electronics
+  failure:
+    component: battery
+    mode: aging
+  issue: "Kindle runs out of power quickly, only works plugged in, or won't charge."
+  fix: "Replace the old battery following the guide."
+  tags: [Kindle, e-reader, battery, won't charge]
+  added: 2026-12-06
+
+- id: philips-hue-flicker-faq
+  title: "Why is my LED bulb flickering?"
+  url: https://www.philips-hue.com/en-us/explore-hue/faq/bulbs/why-is-my-led-bulb-flickering
+  source: Philips Hue
+  format: article
+  device:
+    make: "Philips Hue"
+    model: "Various"
+    kind: "Smart bulb"
+    type: Zigbee/Bluetooth smart LED bulb
+    category: Smart home
+  failure:
+    component: connection
+    mode: configuration
+  issue: "Smart or regular LED bulb flickers or blinks."
+  fix: "Usually not the bulb: tighten a loose bulb or fixture connection, remove or bypass an incompatible dimmer, and for Hue bulbs check the bridge connection and settings."
+  tags: [Philips Hue, smart bulb, LED, flickering, dimmer]
+  added: 2026-12-06
+
+- id: macrumors-hue-brightness-bug
+  title: "Philips Hue bulbs randomly turning up to max brightness, but a fix is coming"
+  url: https://www.macrumors.com/2024/07/09/philips-hue-bulbs-max-brightness-bug/
+  source: MacRumors
+  format: article
+  device:
+    make: "Philips Hue"
+    model: "Various (with Hue Bridge)"
+    kind: "Smart bulb"
+    type: Zigbee smart LED bulb
+    category: Smart home
+  failure:
+    component: firmware
+    mode: defect
+  issue: "Bulbs jump to full brightness on their own even when set to dim (summer 2024)."
+  fix: "A software bug; Signify released a Hue Bridge update to fix it. Make sure the bridge firmware is current."
+  tags: [Philips Hue, smart bulb, brightness bug, firmware update]
+  added: 2026-12-06
+
+- id: ifixit-linksys-wrt54gc-capacitor
+  title: "Fix the yellow light error (Linksys WRT54GC)"
+  url: https://www.ifixit.com/Guide/Fix+the+yellow+light+error/56333
+  source: iFixit
+  format: guide
+  device:
+    make: "Linksys"
+    model: "WRT54GC"
+    kind: "Wi-Fi router"
+    type: Compact wireless router
+    category: Electronics
+  failure:
+    component: capacitor
+    mode: aging
+  issue: "Power light turns from green to yellow a few seconds after power-up and the router doesn't work."
+  fix: "Open the power-supply board and replace the swollen capacitor (1000µF, 16V or higher)."
+  tags: [Linksys, router, yellow light, swollen capacitor, power supply]
+  added: 2026-12-06
+
+# ---------------------------------------------------------------
+# Batch added 2026-12-06: power tools
+# ---------------------------------------------------------------
+
+- id: artofdoingstuff-ryobi-battery
+  title: "Have a Ryobi battery that won't charge? You can fix that"
+  url: https://www.theartofdoingstuff.com/battery-that-wont-recharge
+  source: The Art of Doing Stuff
+  format: article
+  device:
+    make: "Ryobi"
+    model: "18V ONE+ lithium battery"
+    kind: "Cordless tool battery"
+    type: 18V lithium-ion power tool battery
+    category: Batteries
+  failure:
+    component: battery
+    mode: wear-out
+  issue: "Charger flashes red and won't recognize an 18V battery that's been drained too far."
+  fix: "Try pulse-charging first. If that fails, briefly boost the pack with a DC adapter until the charger recognizes it (around 10–14V), then charge normally. Ryobi doesn't endorse this; watch for heat."
+  tags: [Ryobi, ONE+, battery won't charge, flashing red, deep discharge, revive]
+  added: 2026-12-06
+
+- id: ifixit-black-decker-20v-battery
+  title: "Black and Decker 20 volt battery won't charge"
+  url: https://www.ifixit.com/Answers/View/443532/Black+and+Decker+20+volt+Battery+wont+charge
+  source: iFixit Answers
+  format: forum
+  device:
+    make: "Black+Decker"
+    model: "20V MAX lithium battery"
+    kind: "Cordless tool battery"
+    type: 20V lithium-ion power tool battery
+    category: Batteries
+  failure:
+    component: battery
+    mode: aging
+  issue: "Charger flashes red (bad battery) and won't charge the pack, even on a lightly used battery."
+  fix: "Open the pack and check each cell: they should be within about 0.2V of each other. Cells below about 2V usually can't be safely revived."
+  tags: [Black and Decker, 20V, battery won't charge, flashing red, cell voltage]
+  added: 2026-12-06
+
+- id: hackaday-makita-bms-reverse-engineering
+  title: "Battery repair by reverse engineering (Makita LXT)"
+  url: https://hackaday.com/2025/08/26/battery-repair-by-reverse-engineering
+  source: Hackaday
+  format: article
+  device:
+    make: "Makita"
+    model: "18V LXT battery"
+    kind: "Cordless tool battery"
+    type: 18V lithium-ion power tool battery
+    category: Batteries
+  failure:
+    component: control-board
+    mode: configuration
+  issue: "Battery won't charge and flashes once, then four times, when you press its test button."
+  fix: "The first cell also powers the battery's management board, so it drains lowest and the board locks the pack. The write-up shows how to diagnose and reset it; packs with a truly dead cell aren't safe."
+  tags: [Makita, LXT, BMS, battery won't charge, locked battery]
+  added: 2026-12-06
+
+- id: hackaday-makita-thermistor
+  title: "Fixing a dead Makita battery with a 20 cent part"
+  url: https://hackaday.com/2026/08/11/fixing-a-dead-makita-battery-with-a-20-cent-part/
+  source: Hackaday
+  format: article
+  device:
+    make: "Makita"
+    model: "18V LXT battery"
+    kind: "Cordless tool battery"
+    type: 18V lithium-ion power tool battery
+    category: Batteries
+  failure:
+    component: sensor
+    mode: unknown
+  issue: "Charged battery is rejected by the charger as outside the safe temperature range."
+  fix: "The pack's temperature-sensing thermistor had failed. Replacing the tiny part let it charge again."
+  tags: [Makita, LXT, battery won't charge, thermistor, temperature error]
+  added: 2026-12-06
+
+- id: obi-open-battery-information
+  title: "Open Battery Information (OBI)"
+  url: https://openbatteryinformation.github.io/
+  source: Open Battery Information project
+  format: guide
+  device:
+    make: "Makita"
+    model: "18V LXT battery"
+    kind: "Cordless tool battery"
+    type: 18V lithium-ion power tool battery
+    category: Batteries
+  failure:
+    component: control-board
+    mode: configuration
+  issue: "Battery permanently locked by its management board after it detected a fault, even when the cells are fine."
+  fix: "Free, open-source tool that reads status, cycle count and error codes from a locked pack and can unlock it; runs in the browser with simple hardware."
+  tags: [Makita, BMS, locked battery, diagnostic tool, open source]
+  added: 2026-12-06
+
+- id: ifixit-dewalt-dcd771-chuck
+  title: "DeWalt DCD771C2 Chuck Replacement"
+  url: https://www.ifixit.com/Guide/DeWalt+DCD771C2+Chuck+Replacement/62795
+  source: iFixit
+  format: guide
+  device:
+    make: "DeWalt"
+    model: "DCD771C2"
+    kind: "Cordless drill"
+    type: 20V cordless drill/driver
+    category: Power tools
+  failure:
+    component: mechanical
+    mode: wear-out
+  issue: "Chuck slips, wobbles or won't grip bits."
+  fix: "Remove the reverse-threaded Torx screw inside the chuck, break the chuck free with an Allen wrench and a sharp hit, and thread on a new one."
+  tags: [DeWalt, drill, chuck, slipping, keyless chuck]
+  added: 2026-12-06
+
+- id: erp-dewalt-circular-saw-brushes
+  title: "How to replace the motor brushes on a DeWalt circular saw"
+  url: https://www.ereplacementparts.com/repair/how-to-replace-the-motor-brushes-on-a-dewalt-circular-saw/
+  source: eReplacementParts
+  format: guide
+  device:
+    make: "DeWalt"
+    model: "Corded circular saws (various)"
+    kind: "Circular saw"
+    type: Corded circular saw
+    category: Power tools
+  failure:
+    component: motor
+    mode: wear-out
+  issue: "Excess sparking at the motor, loss of power, or the saw runs intermittently."
+  fix: "The carbon brushes have worn down. Replace both brushes, and inspect the commutator for damage while you're in there."
+  tags: [DeWalt, circular saw, carbon brushes, sparking, motor]
+  added: 2026-12-06
+
+- id: ifixit-craftsman-saw-brushes
+  title: "Craftsman Model 315.10721 Brush Replacement"
+  url: https://www.ifixit.com/Guide/Craftsman+Model+315.10721+Brush+Replacement/30550
+  source: iFixit
+  format: guide
+  device:
+    make: "Craftsman"
+    model: "315.10721"
+    kind: "Circular saw"
+    type: Corded circular saw
+    category: Power tools
+  failure:
+    component: motor
+    mode: wear-out
+  issue: "Saw loses power or stops running."
+  fix: "Often only the carbon brushes need replacing, not the motor. Unplug the saw and swap them."
+  tags: [Craftsman, circular saw, carbon brushes, motor]
+  added: 2026-12-06
+
+- id: ifixit-milwaukee-m18-2606-trigger
+  title: "Milwaukee M18 2606-20 Trigger Replacement"
+  url: https://www.ifixit.com/Guide/Milwaukee+M18+2606-20+Trigger+Replacement/126772
+  source: iFixit
+  format: guide
+  device:
+    make: "Milwaukee"
+    model: "M18 2606-20"
+    kind: "Cordless drill"
+    type: 18V cordless drill/driver
+    category: Power tools
+  failure:
+    component: switch
+    mode: wear-out
+  issue: "Drill doesn't respond properly when the trigger is pulled."
+  fix: "Open the housing and replace the trigger switch assembly."
+  tags: [Milwaukee, M18, drill, trigger switch, won't run]
+  added: 2026-12-06
+
+- id: ifixit-milwaukee-hole-hawg-switch
+  title: "Milwaukee Hole Hawg 1675-1 Switch Replacement"
+  url: https://www.ifixit.com/Guide/Milwaukee+Hole+Hawg+1675-1+Switch+Replacement/132701
+  source: iFixit
+  format: guide
+  device:
+    make: "Milwaukee"
+    model: "Hole Hawg 1675-1"
+    kind: "Corded drill"
+    type: Corded right-angle drill
+    category: Power tools
+  failure:
+    component: switch
+    mode: wear-out
+  issue: "Drill stops responding when you squeeze the trigger."
+  fix: "Replace the faulty trigger switch."
+  tags: [Milwaukee, Hole Hawg, drill, trigger switch]
+  added: 2026-12-06
+
+- id: jestineyong-makita-charger-diodes
+  title: "Shorted diodes found in Makita battery charger"
+  url: https://jestineyong.com/?p=24391
+  source: Jestine Yong (electronics repair blog)
+  format: article
+  device:
+    make: "Makita"
+    model: "Unknown"
+    kind: "Tool battery charger"
+    type: Lithium-ion tool battery charger
+    category: Power tools
+  failure:
+    component: power-supply
+    mode: unknown
+  issue: "Charger completely dead, with no LED at all."
+  fix: "The fuse was open and two diodes in the bridge rectifier were shorted. Replace all four diodes and the fuse, and check the main capacitor."
+  tags: [Makita, charger, dead, fuse, bridge rectifier, diodes]
+  added: 2026-12-06
+
+- id: jestineyong-makita-charger-solder
+  title: "Makita charger repair (cracked solder joints)"
+  url: https://jestineyong.com/makita-charger-repair/
+  source: Jestine Yong (electronics repair blog)
+  format: article
+  device:
+    make: "Makita"
+    model: "Unknown"
+    kind: "Tool battery charger"
+    type: Lithium-ion tool battery charger
+    category: Power tools
+  failure:
+    component: connection
+    mode: aging
+  issue: "Dead charger with no visible damage; another shop had failed to fix it."
+  fix: "Bad solder joints on the board. Resolder the joints, adding jumper wires where the pads lifted."
+  tags: [Makita, charger, dead, solder joints]
+  added: 2026-12-06
+
+# ---------------------------------------------------------------
+# Batch added 2026-12-06: appliances
+# ---------------------------------------------------------------
+
+- id: ifixit-whirlpool-dryer-thermal-fuse
+  title: "Whirlpool Dryer Thermal Fuse Testing and Replacement"
+  url: https://www.ifixit.com/Guide/Whirlpool+Dryer+Thermal+Fuse+Testing+and+Replacement/162117
+  source: iFixit
+  format: guide
+  device:
+    make: "Whirlpool"
+    model: "WED87HED (similar on most Whirlpool electric dryers)"
+    kind: "Clothes dryer"
+    type: Electric clothes dryer
+    category: Appliances
+  failure:
+    component: heating
+    mode: contamination
+  issue: "Dryer won't heat or won't start."
+  fix: "Test the thermal fuse for continuity and replace it if it's open. A blown fuse usually means lint is restricting airflow, so clean the lint path and vent duct too."
+  tags: [Whirlpool, dryer, no heat, thermal fuse, lint, won't start]
+  added: 2026-12-06
+
+- id: ifixit-whirlpool-dryer-heating-element
+  title: "Whirlpool Dryer Heating Element Testing and Replacement"
+  url: https://www.ifixit.com/Guide/Whirlpool+Dryer+Heating+Element+Testing+and+Replacement/161959
+  source: iFixit
+  format: guide
+  device:
+    make: "Whirlpool"
+    model: "WED87HED (similar on most Whirlpool electric dryers)"
+    kind: "Clothes dryer"
+    type: Electric clothes dryer
+    category: Appliances
+  failure:
+    component: heating
+    mode: wear-out
+  issue: "Dryer heats poorly, overheats, or doesn't heat at all."
+  fix: "Test the heating element with a multimeter and replace it if it's failed."
+  tags: [Whirlpool, dryer, no heat, heating element]
+  added: 2026-12-06
+
+- id: ifixit-bosch-dishwasher-e24
+  title: "Bosch Dishwasher E24 Code"
+  url: https://www.ifixit.com/Wiki/Bosch_Dishwasher_E24_Code
+  source: iFixit
+  format: guide
+  device:
+    make: "Bosch"
+    model: "Various (E24 error)"
+    kind: "Dishwasher"
+    type: Built-in dishwasher
+    category: Appliances
+  failure:
+    component: pump-valve
+    mode: contamination
+  issue: "Dishwasher won't drain and shows error E24."
+  fix: "Clean the filter, clear debris from the drain pump impeller, make sure the pump cover is seated, and check the drain hose and sink connection for kinks or blockages. Bosch notes many pumps are replaced when debris was the real cause."
+  tags: [Bosch, dishwasher, E24, won't drain, drain pump, filter]
+  added: 2026-12-06
+
+- id: lg-washer-oe-error
+  title: "If your front load washer is not draining and shows an OE error code"
+  url: https://www.lg.com/us/support/help-library/if-your-front-load-washer-is-not-draining-and-shows-an-oe-error-code--20155469526265
+  source: LG Support
+  format: article
+  device:
+    make: "LG"
+    model: "Front-load washers (various)"
+    kind: "Washing machine"
+    type: Front-load washing machine
+    category: Appliances
+  failure:
+    component: pump-valve
+    mode: contamination
+  issue: "Washer won't drain and displays OE."
+  fix: "Open the access cover, drain the residual water, and clean the drain pump filter. Also check the drain hose for kinks or freezing. LG suggests cleaning the filter monthly."
+  tags: [LG, washer, OE error, won't drain, drain filter]
+  added: 2026-12-06
+
+- id: samsung-community-evaporator-ice
+  title: "Ice build up over fan and evaporator coil (Samsung refrigerator)"
+  url: https://us.community.samsung.com/t5/Kitchen-and-Family-Hub/ice-build-up-over-fan-and-evaporator-coil/m-p/1903714
+  source: Samsung Community forum
+  format: forum
+  device:
+    make: "Samsung"
+    model: "French-door refrigerators (various)"
+    kind: "Refrigerator"
+    type: French-door refrigerator
+    category: Appliances
+  failure:
+    component: seal
+    mode: defect
+  issue: "Ice builds up over the evaporator coil and fan in the fridge section, the fan buzzes, and cooling suffers. Widely reported on Samsung fridges."
+  fix: "Owners traced it to warm air leaking into the evaporator compartment. Sealing the gap in the evaporator cover with foam stopped the ice from returning."
+  tags: [Samsung, refrigerator, ice buildup, evaporator, fan noise, not cooling]
+  added: 2026-12-06
+
+- id: ifixit-freezer-ice-building-up
+  title: "Freezer Ice Building Up"
+  url: https://www.ifixit.com/Wiki/Freezer_Ice_Building_Up
+  source: iFixit
+  format: guide
+  device:
+    make: "Various"
+    model: "Various (frost-free refrigerators)"
+    kind: "Refrigerator"
+    type: Frost-free refrigerator/freezer
+    category: Appliances
+  failure:
+    component: heating
+    mode: wear-out
+  issue: "Back wall of the freezer ices over and the fridge stops cooling properly."
+  fix: "The defrost system has failed. Check the defrost heater (replace it if cracked or open) and the defrost thermistor; a failed control board is rare."
+  tags: [refrigerator, freezer, ice buildup, defrost heater, not cooling]
+  added: 2026-12-06
+
+- id: ifixit-kitchenaid-k45sswh-worm-gear
+  title: "KitchenAid Classic Mixer K45SSWH Worm Gear Replacement"
+  url: https://www.ifixit.com/Guide/KitchenAid+Classic+Mixer+K45SSWH+Worm+Gear+Replacement/31411
+  source: iFixit
+  format: guide
+  device:
+    make: "KitchenAid"
+    model: "K45SSWH (Classic)"
+    kind: "Stand mixer"
+    type: Tilt-head stand mixer
+    category: Appliances
+  failure:
+    component: mechanical
+    mode: wear-out
+  issue: "Motor runs but the beater won't spin, or the mixer grinds loudly."
+  fix: "Replace the nylon worm gear, which is designed to wear out and protect the motor when the mixer is overloaded. Clean out and repack the grease."
+  tags: [KitchenAid, stand mixer, worm gear, grinding, won't spin]
+  added: 2026-12-06
+
+- id: ifixit-whirlpool-washer-lid-lock
+  title: "Whirlpool Top Load Washing Machine Lid Lock Replacement"
+  url: https://www.ifixit.com/Guide/Whirlpool+Top+Load+Washing+Machine+Lid+Lock+Replacement/207640
+  source: iFixit
+  format: guide
+  device:
+    make: "Whirlpool"
+    model: "Top-load washers (Cabrio and similar)"
+    kind: "Washing machine"
+    type: Top-load washing machine
+    category: Appliances
+  failure:
+    component: switch
+    mode: wear-out
+  issue: "Washer won't start or spin and the lid lock light flashes."
+  fix: "Unplug the washer and replace the lid lock assembly."
+  tags: [Whirlpool, washer, lid lock, flashing, won't spin]
+  added: 2026-12-06
+
+- id: hd-whirlpool-microwave-diode
+  title: "Microwave isn't heating: diode replacement (W10492278)"
+  url: https://www.appliancerepair.homedepot.com/Video/Video-Landing/2126-/Microwave-Isn-t-Heating-Diode-Replacement-W10492278
+  source: Home Depot Appliance Repair
+  format: video
+  device:
+    make: "Whirlpool"
+    model: "Microwaves (various; part W10492278)"
+    kind: "Microwave"
+    type: Microwave oven
+    category: Appliances
+  failure:
+    component: power-supply
+    mode: unknown
+  issue: "Microwave runs but doesn't heat."
+  fix: "Replace the high-voltage diode. The video applies to Whirlpool, KitchenAid, Maytag, Amana and related brands. Discharge the high-voltage capacitor first."
+  tags: [Whirlpool, microwave, not heating, high voltage diode]
+  added: 2026-12-06

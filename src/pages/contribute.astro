@@ -7,10 +7,14 @@ const template = `---
 title: "Brand Model: short description of the problem"
 date: 2026-12-06
 device:
-  make: Brand
-  model: Model number
+  make: Brand             # required; use Unknown if it can't be found
+  model: Model number     # required; use Unknown or Various
+  kind: Smart plug        # short product kind, used to group the Stats page
   type: What it is, in plain words
   category: Electronics   # see src/site.ts for the list
+failure:
+  component: capacitor    # which part failed (list in src/site.ts)
+  mode: aging             # why it failed (list in src/site.ts)
 symptom: "What was wrong, the way someone would search for it."
 cause: "What actually caused it (optional)."
 fix: "One or two sentences on what fixed it."

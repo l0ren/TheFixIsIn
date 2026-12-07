@@ -2,10 +2,14 @@
 title: "Frigidaire PLGFZ390ECB: replacing a discontinued oven control board (316418701) with 5304509231"
 date: 2021-09-13
 device:
-  make: Frigidaire
-  model: PLGFZ390ECB
+  make: "Frigidaire"
+  model: "PLGFZ390ECB"
+  kind: "Gas range"
   type: Gas range with electronic oven control (convection, self-clean)
   category: Appliances
+failure:
+  component: control-board
+  mode: unknown
 symptom: "The oven's main electronic control board failed, and the replacement part (316418701) is discontinued, which leaves the oven 'unfixable' by the official route."
 cause: "Failed control board. The newer replacement board does the same job, but Frigidaire rearranged the pins on its 15-pin harness connector."
 fix: "Buy the current Frigidaire 5304509231 board (about $120), move the wires in the 15-pin connector to match the new board's pinout (table below), cap off one unused wire, and install it. The oven works again."

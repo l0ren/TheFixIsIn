@@ -3,9 +3,14 @@ title: "Toshiba microwave turns on when the door opens: failed door interlock sw
 date: 2025-10-27
 updated: 2026-03-01
 device:
-  make: Toshiba
+  make: "Toshiba"
+  model: "Unknown"
+  kind: "Microwave"
   type: Countertop microwave oven
   category: Appliances
+failure:
+  component: switch
+  mode: wear-out
 symptom: "Opening the door makes the microwave 'turn on' — the light and turntable motor run, but it doesn't heat. Later, the failed switch's button stayed recessed."
 cause: "A stuck door interlock switch. Cheap replacement switches then failed within days or weeks: their contacts got hot and welded to the plastic inside."
 fix: "Replace all three door interlock switches with genuine OEM parts. Note that the set is a mix of normally-open (NO) and normally-closed (NC) switches."

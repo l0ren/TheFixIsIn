@@ -1,0 +1,199 @@
+---
+import Base from '../layouts/Base.astro';
+import { getRepairs, getLinks } from '../lib/entries';
+import { COMPONENTS, MODES, CATEGORIES, isKnown, url } from '../site';
+
+type Row = { kind: 'repair' | 'link'; make: string; model: string; productKind: string; category: string; component: string; mode: string };
+
+const [repairs, links] = await Promise.all([getRepairs(), getLinks()]);
+const rows: Row[] = [
+  ...repairs.map((r) => ({ kind: 'repair' as const, make: r.data.device.make, model: r.data.device.model, productKind: r.data.device.kind, category: r.data.device.category, component: r.data.failure.component, mode: r.data.failure.mode })),
+  ...links.map((l) => ({ kind: 'link' as const, make: l.data.device.make, model: l.data.device.model, productKind: l.data.device.kind, category: l.data.device.category, component: l.data.failure.component, mode: l.data.failure.mode })),
+];
+
+function countBy<T>(items: T[], key: (t: T) => string) {
+  const m = new Map<string, number>();
+  for (const i of items) m.set(key(i), (m.get(key(i)) ?? 0) + 1);
+  return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+// "Not determined" always sorts last so it doesn't look like a real finding
+const knownFirst = (list: [string, number][]) => [...list.filter(([k]) => k !== 'unknown'), ...list.filter(([k]) => k === 'unknown')];
+
+const total = rows.length;
+const byComponent = knownFirst(countBy(rows, (r) => r.component));
+const byMode = knownFirst(countBy(rows, (r) => r.mode));
+const maxComp = Math.max(...byComponent.map(([, n]) => n));
+const maxMode = Math.max(...byMode.map(([, n]) => n));
+
+const topList = (list: Row[], n = 3) =>
+  countBy(list.filter((r) => r.component !== 'unknown'), (r) => r.component).slice(0, n);
+
+const byCategory = CATEGORIES.map((c) => {
+  const items = rows.filter((r) => r.category === c);
+  return { name: c, n: items.length, top: topList(items) };
+}).filter((c) => c.n > 0).sort((a, b) => b.n - a.n);
+
+const kinds = countBy(rows, (r) => r.productKind).map(([k, n]) => {
+  const items = rows.filter((r) => r.productKind === k);
+  return { name: k, n, top: topList(items) };
+});
+
+const makeRows = rows.filter((r) => isKnown(r.make));
+const makes = countBy(makeRows, (r) => r.make).filter(([, n]) => n >= 2).map(([m, n]) => {
+  const items = makeRows.filter((r) => r.make === m);
+  const models = countBy(items.filter((r) => isKnown(r.model)), (r) => r.model);
+  return { name: m, n, top: topList(items), models };
+});
+
+const pct = (n: number) => Math.round((n / total) * 100);
+const topComp = byComponent[0];
+const topMode = byMode[0];
+const distinctMakes = new Set(makeRows.map((r) => r.make)).size;
+const unknownMakeModel = rows.filter((r) => !isKnown(r.make) || !isKnown(r.model)).length;
+const compLabel = (k: string) => COMPONENTS[k as keyof typeof COMPONENTS] ?? k;
+const modeLabel = (k: string) => MODES[k as keyof typeof MODES] ?? k;
+---
+<Base title="Failure statistics" description="What fails most often, overall and by product type, make and model, counted across every repair and link in the database.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>What actually fails?</h1>
+      <p>Every repair write-up and every link in the library is tagged with the part that failed and why. Here's what that adds up to.</p>
+    </header>
+
+    <section class="stat-tiles" aria-label="Summary">
+      <div class="tile"><b>{total}</b><span>failures counted<br />({repairs.length} repairs, {links.length} links)</span></div>
+      <div class="tile"><b>{kinds.length}</b><span>kinds of product</span></div>
+      <div class="tile"><b>{distinctMakes}</b><span>brands</span></div>
+      <div class="tile accent"><b>{pct(topComp[1])}%</b><span>involve a {compLabel(topComp[0]).toLowerCase()}, the #1 failed part</span></div>
+    </section>
+
+    <aside class="note">
+      <strong>How to read this:</strong> these counts describe what's in this site's database, not real-world failure rates. Common, easy-to-document fixes are over-represented, and the numbers will get more meaningful as entries are added.
+    </aside>
+
+    <div class="stats-grid">
+      <section class="panel chart">
+        <h2>Which part failed</h2>
+        <p class="sub">Share of all {total} entries</p>
+        <ol class="bars">
+          {byComponent.map(([k, n]) => (
+            <li class={k === 'unknown' ? 'muted' : ''}>
+              <span class="bar-row" tabindex="0" data-tip={`${compLabel(k)}: ${n} of ${total} (${pct(n)}%)`} aria-label={`${compLabel(k)}: ${n}`}>
+                <span class="bar-label">{compLabel(k)}</span>
+                <span class="bar-track"><span class="bar" style={`width:${(n / maxComp) * 100}%`}></span></span>
+                <span class="bar-val">{n}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="panel chart">
+        <h2>Why it failed</h2>
+        <p class="sub">Share of all {total} entries</p>
+        <ol class="bars">
+          {byMode.map(([k, n]) => (
+            <li class={k === 'unknown' ? 'muted' : ''}>
+              <span class="bar-row" data-tip={`${modeLabel(k)}: ${n} of ${total} (${pct(n)}%)`} tabindex="0" aria-label={`${modeLabel(k)}: ${n}`}>
+                <span class="bar-label">{modeLabel(k)}</span>
+                <span class="bar-track"><span class="bar" style={`width:${(n / maxMode) * 100}%`}></span></span>
+                <span class="bar-val">{n}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p class="sub" style="margin-top:14px">#1 reason: <strong>{modeLabel(topMode[0]).toLowerCase()}</strong> ({pct(topMode[1])}%).</p>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:20px">
+      <h2>By category</h2>
+      <table class="stats-table">
+        <thead><tr><th>Category</th><th class="num">Entries</th><th>Most common failed parts</th></tr></thead>
+        <tbody>
+          {byCategory.map((c) => (
+            <tr>
+              <td>{c.name}</td>
+              <td class="num">{c.n}</td>
+              <td><div class="chips">{c.top.map(([k, n]) => <span class="chip-s">{compLabel(k)} <b>{n}</b></span>)}</div></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" style="margin-top:20px">
+      <h2>By product type</h2>
+      <table class="stats-table">
+        <thead><tr><th>Product</th><th class="num">Entries</th><th>Most common failed parts</th></tr></thead>
+        <tbody>
+          {kinds.map((k) => (
+            <tr>
+              <td><a href={`${url('')}?q=${encodeURIComponent(k.name)}`}>{k.name}</a></td>
+              <td class="num">{k.n}</td>
+              <td><div class="chips">{k.top.length ? k.top.map(([c, n]) => <span class="chip-s">{compLabel(c)} <b>{n}</b></span>) : <span class="muted-text">Not determined</span>}</div></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" style="margin-top:20px">
+      <h2>By brand</h2>
+      <p class="sub">Brands with at least two entries. Click a brand to see every entry.</p>
+      <table class="stats-table">
+        <thead><tr><th>Brand</th><th class="num">Entries</th><th>Most common failed parts</th><th>Models</th></tr></thead>
+        <tbody>
+          {makes.map((m) => (
+            <tr>
+              <td><a href={`${url('')}?q=${encodeURIComponent(m.name)}`}>{m.name}</a></td>
+              <td class="num">{m.n}</td>
+              <td><div class="chips">{m.top.map(([c, n]) => <span class="chip-s">{compLabel(c)} <b>{n}</b></span>)}</div></td>
+              <td class="models">{m.models.map(([md, n]) => <span>{md}{n > 1 && <b> ×{n}</b>}</span>)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {unknownMakeModel > 0 && <p class="sub" style="margin-top:12px">{unknownMakeModel} entries have an unknown or generic make or model and are left out of the brand counts.</p>}
+    </section>
+  </div>
+</Base>
+
+<style>
+  .stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 24px 0 16px; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .tile b { display: block; font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+  .tile span { color: var(--ink-3); font-size: 0.88rem; }
+  .tile.accent { background: var(--accent-soft); border-color: transparent; }
+  @media (max-width: 640px) { .stat-tiles { grid-template-columns: 1fr 1fr; } .tile b { font-size: 1.6rem; } }
+  .note { background: var(--surface-2); border-radius: var(--radius); padding: 12px 16px; font-size: 0.92rem; color: var(--ink-2); margin-bottom: 20px; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 900px) { .stats-grid { grid-template-columns: 1fr; } }
+  .chart h2, .panel h2 { font-size: 1.05rem; text-transform: none; letter-spacing: -0.01em; color: var(--ink); margin: 0 0 2px; }
+  .sub { color: var(--ink-3); font-size: 0.86rem; margin: 0 0 14px; }
+  .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .bar-row { display: grid; grid-template-columns: minmax(120px, 42%) 1fr 2.2em; align-items: center; gap: 10px; padding: 5px 6px; border-radius: 6px; color: var(--ink); text-decoration: none; position: relative; outline: none; }
+  .bar-row:hover, .bar-row:focus-visible { background: var(--surface-2); }
+  .bar-label { font-size: 0.88rem; line-height: 1.25; }
+  .bar-track { height: 12px; }
+  .bar { display: block; height: 100%; min-width: 3px; background: var(--accent); border-radius: 0 4px 4px 0; }
+  .bar-val { font-size: 0.86rem; font-variant-numeric: tabular-nums; text-align: right; color: var(--ink-2); font-weight: 650; }
+  .muted .bar { background: var(--ink-3); opacity: 0.45; }
+  .muted .bar-label { color: var(--ink-3); }
+  .bar-row[data-tip]:hover::after, .bar-row[data-tip]:focus-visible::after {
+    content: attr(data-tip); position: absolute; right: 0; top: -30px; z-index: 5; white-space: nowrap;
+    background: var(--ink); color: var(--bg); font-size: 0.8rem; padding: 4px 9px; border-radius: 6px; pointer-events: none;
+  }
+  .stats-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  .stats-table th { text-align: left; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .stats-table td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .stats-table tr:last-child td { border-bottom: 0; }
+  .stats-table .num { text-align: right; font-variant-numeric: tabular-nums; width: 5em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip-s { font-size: 0.8rem; background: var(--surface-2); color: var(--ink-2); padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .chip-s b { color: var(--ink); }
+  .models { font-size: 0.85rem; color: var(--ink-2); }
+  .models span { display: inline-block; margin-right: 10px; }
+  .muted-text { color: var(--ink-3); font-size: 0.85rem; }
+  @media (max-width: 640px) { .stats-table .models { display: none; } }
+</style>

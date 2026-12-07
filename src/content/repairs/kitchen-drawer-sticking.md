@@ -2,8 +2,14 @@
 title: "Kitchen drawer catching on cabinet doors"
 date: 2024-08-27
 device:
+  make: "Unknown"
+  model: "Unknown"
+  kind: "Cabinet drawer"
   type: Kitchen cabinet drawer
   category: Household
+failure:
+  component: mechanical
+  mode: wear-out
 symptom: "A kitchen drawer catches on the cabinet doors next to it, whether the doors are open or closed."
 fix: "Adjust the drawer front's position so it clears the neighboring doors in both positions."
 outcome: fixed

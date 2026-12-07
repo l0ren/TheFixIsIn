@@ -2,10 +2,14 @@
 title: "Pixel Buds Pro: left earbud stops charging around 75–80%"
 date: 2025-10-06
 device:
-  make: Google
-  model: Pixel Buds Pro
+  make: "Google"
+  model: "Pixel Buds Pro"
+  kind: "Wireless earbuds"
   type: Wireless earbuds
   category: Electronics
+failure:
+  component: battery
+  mode: aging
 symptom: "The left earbud charges for a few minutes and then stops (no lightning bolt on the icon). It never gets past about 75–80%, and it does the same thing in a different charging case."
 cause: "Most likely a worn-out battery in the left earbud. The same behavior in a second case rules out the case and its contacts."
 fix: "No fix found. Re-seating the buds sometimes restarts charging briefly, but overnight the left bud only reached 79%."

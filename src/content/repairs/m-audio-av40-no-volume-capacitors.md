@@ -3,10 +3,14 @@ title: "M-Audio AV40 speakers: buzzing and one quiet channel"
 date: 2023-12-19
 updated: 2025-10-16
 device:
-  make: M-Audio
-  model: AV40 (Studiophile AV 40)
+  make: "M-Audio"
+  model: "AV40 (Studiophile AV 40)"
+  kind: "Powered speakers"
   type: Powered desktop / studio monitor speakers
   category: Electronics
+failure:
+  component: capacitor
+  mode: aging
 symptom: "Loud hum/buzz, and one channel very quiet or completely silent while the other speaker sounds normal."
 cause: "Dried-out electrolytic capacitors on the amplifier board — the main filter caps (buzz) and the small 22µF coupling caps C13 and C14 (low or no volume)."
 fix: "Replace the big filter capacitors to cure the buzz, then replace C13 and C14 (22µF) to restore volume. Both fixed sets now play loud and clean."

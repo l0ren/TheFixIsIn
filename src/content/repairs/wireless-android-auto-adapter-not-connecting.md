@@ -1,8 +1,14 @@
 ---
 title: "Wireless Android Auto adapter not connecting"
 device:
+  make: "Unknown"
+  model: "Unknown"
+  kind: "Wireless Android Auto adapter"
   type: Wireless Android Auto adapter (USB dongle for the car head unit)
   category: Automotive
+failure:
+  component: firmware
+  mode: configuration
 symptom: "The phone no longer connects to the car through the wireless Android Auto adapter."
 fix: "Reset the adapter. While its light is blinking blue, pair the phone with the adapter's Bluetooth (not the car's) to set up the connection again."
 outcome: fixed

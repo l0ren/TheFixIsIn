@@ -3,8 +3,14 @@ title: "Quick fixes: sewing up toys, a fabric frisbee and a hat"
 date: 2024-07-20
 updated: 2025-08-22
 device:
+  make: "Unknown"
+  model: "Unknown"
+  kind: "Plush toys & textiles"
   type: Plush toys, fabric dog frisbee, wide-brim hat
   category: Toys & textiles
+failure:
+  component: material
+  mode: damage
 symptom: "Torn seams, a missing tail, a detached arm and a worn hat."
 fix: "Hand-sewing for the toys and frisbee, and a coat of shellac for the hat."
 outcome: fixed

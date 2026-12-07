@@ -2,9 +2,14 @@
 title: "KitchenAid kitchen scale dead: loose internal wire"
 date: 2025-02-04
 device:
-  make: KitchenAid
+  make: "KitchenAid"
+  model: "Unknown"
+  kind: "Kitchen scale"
   type: Digital kitchen scale
   category: Appliances
+failure:
+  component: connection
+  mode: defect
 symptom: "A neighbor threw out the scale because it didn't work."
 cause: "A loose wire inside the scale."
 fix: "Opened it up and reconnected (re-soldered) the loose internal wire. It works again."

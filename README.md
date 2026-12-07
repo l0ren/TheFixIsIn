@@ -21,6 +21,8 @@ npm run dev        # http://localhost:4321
 | Repair write-ups (one Markdown file each) | `src/content/repairs/*.md` |
 | Link library (the outside-links database) | `src/data/links.yaml` |
 | Field definitions / validation for both | `src/content.config.ts` |
+| Failure categories (failed part + why) | `COMPONENTS` and `MODES` in `src/site.ts` |
+| Failure statistics page | `src/pages/stats.astro` (rebuilt automatically from all entries) |
 | Photos for write-ups | `src/content/repairs/images/<repair-name>/` → reference as `![alt text](./images/<repair-name>/photo.jpg)`; an italic line right below becomes the caption. Photos are resized and converted to WebP automatically |
 | Styles | `src/styles/global.css` |
 

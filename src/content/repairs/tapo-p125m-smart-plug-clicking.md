@@ -2,10 +2,14 @@
 title: "Tapo P125M smart plug clicks on and off: swollen power-supply capacitor"
 date: 2026-12-06
 device:
-  make: Tapo (TP-Link)
-  model: P125M
+  make: "Tapo (TP-Link)"
+  model: "P125M"
+  kind: "Smart plug"
   type: Matter / Wi-Fi smart plug (15A)
-  category: Electronics
+  category: Smart home
+failure:
+  component: capacitor
+  mode: aging
 symptom: "The plug keeps clicking its relay on and off, and the orange and blue status lights cycle. It no longer works as a smart plug."
 cause: "A swollen 470µF 10V electrolytic capacitor in the plug's internal power supply, after about 3 years of use."
 fix: "Open the plug (Torx T6 screw plus a few snap clips), desolder the two AC prongs to free the circuit board, and replace the swollen 470µF 10V capacitor with a new one of the same rating."

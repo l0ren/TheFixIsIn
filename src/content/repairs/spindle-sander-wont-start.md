@@ -2,9 +2,14 @@
 title: "Spindle sander won't start: starter relay cleaning didn't help"
 date: 2025-08-23
 device:
-  make: ACE
+  make: "ACE"
+  model: "Unknown"
+  kind: "Spindle sander"
   type: Oscillating spindle sander
   category: Power tools
+failure:
+  component: unknown
+  mode: unknown
 symptom: "The sander won't start."
 fix: "Cleaned the starter relay, but the sander still doesn't start."
 outcome: not-fixed

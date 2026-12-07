@@ -2,10 +2,14 @@
 title: "Frigidaire PLGFZ390ECB gas oven won't light: replacing the igniter"
 date: 2024-12-01
 device:
-  make: Frigidaire
-  model: PLGFZ390ECB
+  make: "Frigidaire"
+  model: "PLGFZ390ECB"
+  kind: "Gas range"
   type: Gas range (oven)
   category: Appliances
+failure:
+  component: heating
+  mode: wear-out
 symptom: "The oven won't light, so it doesn't heat up."
 cause: "Worn-out hot-surface igniter. Igniters wear out over time and are one of the most common gas oven failures."
 fix: "Remove the lower drawer to get at the igniter, then swap in a new one (WB13K21 / 5303935066, about $22). Replaced in 2020 and again in 2024."

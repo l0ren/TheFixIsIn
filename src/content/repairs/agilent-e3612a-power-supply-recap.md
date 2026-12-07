@@ -2,10 +2,14 @@
 title: "Agilent E3612A bench power supply: recap, service bulletins and a blown-fuse scare"
 date: 2024-08-13
 device:
-  make: Agilent (HP / Keysight)
-  model: E3612A
+  make: "Agilent (HP / Keysight)"
+  model: "E3612A"
+  kind: "Bench power supply"
   type: Bench DC power supply (E3610A–E3615A family)
   category: Test equipment
+failure:
+  component: capacitor
+  mode: aging
 symptom: "Old supply due for a refresh; after replacing the electrolytic capacitors the 2A main fuse blew repeatedly, especially on the low-current / high-voltage range."
 cause: "Self-inflicted: the main high-voltage filter capacitor was accidentally replaced with a 50V part meant for the low-voltage supply. With the correct cap back in, the supply worked on both ranges."
 fix: "Replace the electrolytic capacitors, apply Agilent service bulletins E3610A-02 (larger 470µF C13) and E3610A-04 (remove C4 and C5), double-check every cap's voltage rating, then run the calibration procedure from the manual."

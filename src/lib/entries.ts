@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import { url } from '../site';
+import { url, isKnown } from '../site';
 
 export type SearchItem = {
   kind: 'repair' | 'link';
@@ -37,7 +37,7 @@ export async function getLinks() {
 }
 
 export function deviceLine(d: { make?: string; model?: string; type: string }) {
-  const name = [d.make, d.model].filter(Boolean).join(' ');
+  const name = [d.make, d.model].filter(isKnown).join(' ');
   return name ? `${name} · ${d.type}` : d.type;
 }
 
@@ -50,8 +50,8 @@ export async function getSearchItems(): Promise<SearchItem[]> {
       id: e.id,
       title: d.title,
       href: url(`repairs/${e.id}/`),
-      make: d.device.make ?? '',
-      model: d.device.model ?? '',
+      make: isKnown(d.device.make) ? d.device.make : '',
+      model: isKnown(d.device.model) ? d.device.model : '',
       type: d.device.type,
       category: d.device.category,
       issue: d.symptom,
@@ -59,7 +59,7 @@ export async function getSearchItems(): Promise<SearchItem[]> {
       tags: d.tags,
       outcome: d.outcome,
       date: (d.updated ?? d.date)?.toISOString().slice(0, 10),
-      compact: compact(d.device.make, d.device.model, d.title),
+      compact: compact(isKnown(d.device.make) ? d.device.make : '', isKnown(d.device.model) ? d.device.model : '', d.title),
     };
   });
   const l: SearchItem[] = links.map((e) => {
@@ -69,8 +69,8 @@ export async function getSearchItems(): Promise<SearchItem[]> {
       id: e.id,
       title: d.title,
       href: d.url,
-      make: d.device.make ?? '',
-      model: d.device.model ?? '',
+      make: isKnown(d.device.make) ? d.device.make : '',
+      model: isKnown(d.device.model) ? d.device.model : '',
       type: d.device.type,
       category: d.device.category,
       issue: d.issue,
@@ -79,7 +79,7 @@ export async function getSearchItems(): Promise<SearchItem[]> {
       format: d.format,
       source: d.source,
       date: d.added?.toISOString().slice(0, 10),
-      compact: compact(d.device.make, d.device.model, d.title),
+      compact: compact(isKnown(d.device.make) ? d.device.make : '', isKnown(d.device.model) ? d.device.model : '', d.title),
     };
   });
   return [...r, ...l];

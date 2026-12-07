@@ -2,10 +2,14 @@
 title: "Milwaukee M12 battery won't charge (red and green LEDs blinking)"
 date: 2025-02-13
 device:
-  make: Milwaukee
-  model: M12 battery pack
+  make: "Milwaukee"
+  model: "M12 battery pack"
+  kind: "Cordless tool battery"
   type: 12V lithium-ion power tool battery (3 × 18650 cells)
   category: Batteries
+failure:
+  component: battery
+  mode: aging
 symptom: "The charger blinks both its red and green LEDs and refuses to charge the pack."
 cause: "Cells badly out of balance. The pack monitors each cell through sense leads, and when the cells drift too far apart the charger refuses to charge. In one pack, one cell was truly dead."
 fix: "Open the pack and bring the low cells up individually with a current-limited bench supply until they're balanced with the rest. That revived one pack. The other pack had one cell that wouldn't hold a charge, so it needs a cell replacement or recycling."

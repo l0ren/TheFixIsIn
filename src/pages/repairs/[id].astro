@@ -2,7 +2,7 @@
 import { render, getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { getRepairs, deviceLine } from '../../lib/entries';
-import { SITE, OUTCOMES, url } from '../../site';
+import { SITE, OUTCOMES, COMPONENTS, MODES, url, isKnown } from '../../site';
 
 export async function getStaticPaths() {
   const repairs = await getRepairs();
@@ -54,12 +54,14 @@ const editUrl = `https://github.com/${SITE.repo}/edit/main/src/content/repairs/$
         <section class="panel">
           <h2>Device</h2>
           <dl class="facts">
-            {d.device.make && <><dt>Make</dt><dd>{d.device.make}</dd></>}
-            {d.device.model && <><dt>Model</dt><dd>{d.device.model}</dd></>}
+            {isKnown(d.device.make) && <><dt>Make</dt><dd>{d.device.make}</dd></>}
+            {isKnown(d.device.model) && <><dt>Model</dt><dd>{d.device.model}</dd></>}
             <dt>Type</dt><dd>{d.device.type}</dd>
             {d.date && <><dt>Repaired</dt><dd>{fmt(d.date)}</dd></>}
             {d.updated && <><dt>Updated</dt><dd>{fmt(d.updated)}</dd></>}
             {d.cost && <><dt>Cost</dt><dd>{d.cost}</dd></>}
+            <dt>Failed part</dt><dd>{COMPONENTS[d.failure.component as keyof typeof COMPONENTS]}</dd>
+            <dt>Why</dt><dd>{MODES[d.failure.mode as keyof typeof MODES]}</dd>
           </dl>
         </section>
 

@@ -2,8 +2,14 @@
 title: "Failing LED bulb (ceiling fan light) teardown"
 date: 2024-08-13
 device:
+  make: "Unknown"
+  model: "Unknown"
+  kind: "LED bulb"
   type: LED light bulb from a ceiling fan light
   category: Electronics
+failure:
+  component: power-supply
+  mode: unknown
 symptom: "LED bulb from a ceiling fan light is malfunctioning."
 cause: "The LEDs themselves test fine, so the driver circuit inside the bulb is the likely culprit."
 fix: "Tested the LED strings directly with a bench supply: they all light. Driver investigation is still in progress."
